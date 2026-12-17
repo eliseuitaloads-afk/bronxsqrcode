@@ -188,6 +188,37 @@ function campo(rotulo, valor, tipo, ph){
   const w = el('div', {}, [el('label', {text: rotulo}), i]); w.input = i; return w;
 }
 
+/* ---------- QR Code: igual ao do site (qrcode-generator 1.4.4, nível M, margem 4) ---------- */
+const QR_BASE = 'https://bronxsqrcode.com/';
+const QR_FONTES = [
+  'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js',
+  'https://unpkg.com/qrcode-generator@1.4.4/qrcode.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'
+];
+let qrPronto = null;
+function carregarQR(){
+  if(window.qrcode) return Promise.resolve();
+  if(qrPronto) return qrPronto;
+  qrPronto = (async () => {
+    for(const src of QR_FONTES){
+      try { await new Promise((ok, falha) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = falha; document.head.appendChild(s); }); } catch(e) {}
+      if(window.qrcode) return;
+    }
+    qrPronto = null; throw new Error('qr');
+  })();
+  return qrPronto;
+}
+function qrCanvas(texto, px, margem){
+  px = px || 1024; margem = margem == null ? 4 : margem;
+  const qr = qrcode(0, 'M'); qr.addData(texto); qr.make();
+  const n = qr.getModuleCount(), total = n + margem * 2;
+  const cel = Math.max(1, Math.floor(px / total)), lado = cel * total;
+  const c = document.createElement('canvas'); c.width = lado; c.height = lado;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, lado, lado); g.fillStyle = '#000';
+  for(let r = 0; r < n; r++) for(let k = 0; k < n; k++) if(qr.isDark(r, k)) g.fillRect((k + margem) * cel, (r + margem) * cel, cel, cel);
+  return c;
+}
+
 function cartao(p){
   const c = el('div', {class:'card plaq'});
   const badge = p.bloqueada ? el('span', {class:'badge bloq', text:'PIN bloqueado (15 min)'})
@@ -243,6 +274,26 @@ function cartao(p){
     };
     c.append(el('div', {class:'acoes'}, [bDel]), stDel);
   }
+
+  /* QR Code (mesmo endereço e mesma geração do site: nada muda nos QR já vendidos) */
+  c.appendChild(el('h3', {text:'QR Code'}));
+  const stQr = el('p', {class:'msg'});
+  const bQr = el('button', {class:'sec', text:'Baixar QR Code (PNG)'});
+  bQr.onclick = async () => {
+    bQr.disabled = true; msg(stQr, 'Gerando…');
+    try {
+      await carregarQR();
+      const cv = qrCanvas(QR_BASE + '?c=' + encodeURIComponent(p.codigo), 1024);
+      cv.toBlob(b => {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = p.codigo + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        msg(stQr, 'Baixado: ' + p.codigo + '.png', 'ok');
+      }, 'image/png');
+    } catch(e) { msg(stQr, 'Não foi possível gerar o QR agora. Tente de novo.', 'err'); }
+    bQr.disabled = false;
+  };
+  c.append(el('div', {class:'acoes'}, [bQr]), stQr);
 
   /* PIN */
   c.appendChild(el('h3', {text:'PIN da plaquinha'}));
