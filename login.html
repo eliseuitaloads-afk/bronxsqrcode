@@ -228,6 +228,20 @@ function cartao(p){
       else { msg(st, 'Salvo!', 'ok'); carregar(); }
     };
     c.append(g, st, b);
+
+    /* apagar dados do cliente (volta para "aguardando ativação") */
+    const stDel = el('p', {class:'msg'});
+    const bDel = el('button', {class:'sec', text:'Apagar dados do cliente'});
+    bDel.style.cssText = 'color:#c62828;border-color:#e8b4b0';
+    bDel.onclick = async () => {
+      if(!confirm('Apagar os dados do cliente da ' + p.codigo + '?\n\nIsso apaga nome, empresa, WhatsApp e link, e zera as leituras. A plaquinha volta para "aguardando ativação": o QR passa a mostrar a tela de ativação até alguém ativar de novo com o PIN.')) return;
+      bDel.disabled = true;
+      const { data, error } = await sb.rpc('minha_limpar_plaquinha', { p_codigo: p.codigo });
+      bDel.disabled = false;
+      if(error || !data || !data.ok) msg(stDel, ERROS[data && data.erro] || 'Não foi possível apagar.', 'err');
+      else { msg(stDel, 'Dados apagados.', 'ok'); carregar(); }
+    };
+    c.append(el('div', {class:'acoes'}, [bDel]), stDel);
   }
 
   /* PIN */

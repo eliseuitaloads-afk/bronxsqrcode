@@ -32,6 +32,11 @@
         '<input id="c-codigos" type="text" placeholder="Ex.: ABC123, ABC124" autocomplete="off"></div>' +
       '<button class="btn" type="submit" id="c-btn">Criar conta</button>' +
     '</form>' +
+    '<h2 style="margin:22px 0 6px">Apagar dados de uma plaquinha (testes)</h2>' +
+    '<p class="small" style="margin:0 0 10px;opacity:.75">Apaga nome, empresa, WhatsApp e link, e zera as leituras. A plaquinha volta para "livre". O código e o PIN continuam.</p>' +
+    '<div class="row"><div class="field"><input id="c-limpar-cod" type="text" placeholder="Código, ex.: PLQ-008" autocomplete="off"></div>' +
+    '<button class="btn sec sm" type="button" id="c-limpar-btn" style="flex:0 0 auto;align-self:flex-start">Apagar dados</button></div>' +
+    '<div class="msg hidden" id="c-limpar-msg"></div>' +
     '<h2 style="margin:22px 0 10px">Contas criadas</h2>' +
     '<div id="c-lista" class="small"></div>';
 
@@ -135,6 +140,29 @@
       q('c-email').value = ''; q('c-senha').value = ''; q('c-codigos').value = '';
       carregar();
     });
+  });
+
+  q('c-limpar-btn').addEventListener('click', function () {
+    var cod = q('c-limpar-cod').value.trim().toUpperCase();
+    var m = q('c-limpar-msg');
+    function av(t, tipo) { m.textContent = t; m.className = 'msg ' + (tipo || 'err'); }
+    if (!cod) { av('Digite o código da plaquinha.'); return; }
+    if (!confirm('Apagar os dados do cliente da ' + cod + '?\n\nApaga nome, empresa, WhatsApp e link, e zera as leituras. A plaquinha volta para "livre" e o QR passa a mostrar a tela de ativação. O PIN continua o mesmo.')) return;
+    var btn = q('c-limpar-btn'); btn.disabled = true;
+    fetch('https://ztxbobnaoxbmoyqulygr.supabase.co/rest/v1/rpc/admin_limpar_plaquinha', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: KEY },
+      body: JSON.stringify({ p_senha: senha(), p_codigo: cod })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      btn.disabled = false;
+      if (j && j.ok) {
+        av('Dados da ' + j.codigo + ' apagados.', 'ok');
+        q('c-limpar-cod').value = '';
+        if (typeof recarregarLista === 'function') { try { recarregarLista(); } catch (e) {} }
+      } else if (j && j.erro === 'inexistente') av('Esse código não existe.');
+      else if (j && j.erro === 'senha_admin') av(ERROS.senha_admin);
+      else av('Não foi possível apagar.');
+    }).catch(function () { btn.disabled = false; av('Não foi possível apagar.'); });
   });
 
   // Carrega a lista assim que o painel aparece (depois do login do admin)
