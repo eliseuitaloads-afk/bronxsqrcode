@@ -154,18 +154,38 @@ footer .logo{height:40px;width:113.6px}
 
 /* vitrine */
 .shelf{background:linear-gradient(180deg,var(--ink0),var(--ink1) 30%,var(--ink1) 70%,var(--ink0))}
-.models{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
-@media(max-width:980px){.models{grid-template-columns:repeat(2,1fr)}}
+/* catálogo de modelos */
+.cats{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.cats button{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:10px 18px;border-radius:99px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);font:600 16px/1.2 var(--font);cursor:pointer;transition:background .2s,border-color .2s}
+.cats button:hover{background:rgba(255,255,255,.09)}
+.cats button[aria-selected=true]{background:#eaf1ff;border-color:#eaf1ff;color:#071232}
+.cats small{font-size:14px;font-weight:600;opacity:.7}
+.cat-h{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:24px 0 14px;min-height:46px}
+.cat-h p{margin:0;color:var(--mute)}
+.arr{display:flex;gap:8px;flex:none}.arr[data-off]{visibility:hidden}
+.arr button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:#fff;font:600 20px/1 var(--font);cursor:pointer}
+.arr button:disabled{opacity:.3;cursor:default}
+.mtrack{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding:8px 2px 18px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.mtrack .m{flex:0 0 min(74%,264px);scroll-snap-align:start;display:flex;flex-direction:column}
+.mtrack .m .art{max-width:none;width:100%;display:flex;align-items:center;flex:1}
+.mtrack .m .art img{display:block;width:100%;height:auto}
+.mtrack .m .art svg{max-width:210px;margin:0 auto}
+.mtrack .zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:18px}
+.mtrack .m p{margin-bottom:0}
+.pick{margin-top:14px;width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--text);font:700 15px/1.2 var(--font);cursor:pointer;position:relative;z-index:1}
+.pick:hover{background:rgba(255,255,255,.11)}
+.m.sel{border-color:var(--ok);background:rgba(75,227,162,.07)}
+.m.sel .pick{background:var(--ok);border-color:var(--ok);color:#04231a}
+.cart{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 28px;margin-top:20px;padding:20px 22px;border:1px solid var(--line2);border-radius:22px;background:rgba(255,255,255,.04)}
+.cart>div:first-child{flex:1 1 320px}
+.fab.off{opacity:0;visibility:hidden}
+.cart b{display:block;font-size:18px}.cart span{color:var(--mute);font-size:15px}
+@media(max-width:560px){.cart .row,.cart .btn{width:100%}.cart #cart-go{order:-1}}
 .m{border:1px solid var(--line);border-radius:22px;padding:20px 18px 18px;background:rgba(255,255,255,.03);transition:transform .25s,border-color .25s,background .25s}
 .m:hover{transform:translateY(-6px);border-color:var(--line2);background:rgba(45,107,255,.09)}
 .m .art{max-width:170px;margin:0 auto 14px;filter:drop-shadow(0 16px 20px rgba(1,6,24,.55))}
 .m .art svg{display:block;width:100%;height:auto}
 .m h3{font-size:17px;margin-bottom:4px}.m p{margin:0;font-size:14.5px;color:var(--mute);line-height:1.45}
-.realm{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:36px}
-@media(max-width:900px){.realm{grid-template-columns:repeat(2,1fr)}}
-.realm figure{margin:0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--ink1)}
-.realm img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
-.realm figcaption{padding:12px 16px}.realm b{display:block;font-size:16px}.realm span{font-size:14px;color:var(--mute)}
 
 /* sistema */
 .phones{display:flex;justify-content:center;align-items:flex-end;gap:clamp(12px,3vw,40px);margin:48px 0 8px}
@@ -439,11 +459,14 @@ footer a{color:#fff;text-underline-offset:4px}
 
 <!-- ============ MODELOS ============ -->
 <section class="sec shelf" id="modelos" data-step="Modelos"><div class="wrap">
-  <h2>Uma plaquinha para cada destino.</h2>
-  <p class="lead">O cliente aproxima o celular ou lê o QR Code e cai direto onde você escolheu. Você troca o destino quando quiser, sem trocar a plaquinha.</p>
-  <div class="models" id="models"></div>
-  <p class="mute small" style="margin-top:22px">Imagens ilustrativas dos tipos de destino. Para ver os modelos e as cores disponíveis agora, <a href="#" data-wa="geral" style="color:#fff">pergunte pelo WhatsApp</a>.</p>
-  <div class="realm" id="modelos-reais" hidden></div>
+  <h2>Escolha o modelo da sua plaquinha.</h2>
+  <p class="lead">Toque no destino, passe os modelos para o lado e marque os que você quer. O pedido já vai pronto para o WhatsApp.</p>
+  <div class="cats" id="cats" role="tablist" aria-label="Destino da plaquinha"></div>
+  <div class="cat-h"><p id="cat-d"></p><div class="arr" id="arr"><button type="button" id="m-prev" aria-label="Modelos anteriores">&#8592;</button><button type="button" id="m-next" aria-label="Próximos modelos">&#8594;</button></div></div>
+  <div id="models"></div>
+  <div class="cart"><div aria-live="polite"><b id="cart-n"></b><span id="cart-l"></span></div>
+    <div class="row"><button type="button" class="btn ghost" id="cart-x" hidden>Limpar</button><a class="btn wa" id="cart-go" href="#modelos" target="_blank" rel="noopener noreferrer"></a></div></div>
+  <p class="mute small" style="margin-top:18px">O QR Code das imagens é só ilustração: cada plaquinha vai com o código próprio dela. Você troca o destino quando quiser, sem trocar a plaquinha.</p>
 </div></section>
 
 <!-- vídeo opcional -->
@@ -659,7 +682,24 @@ const CONFIG = {
   /* ---- Conteúdo opcional: enquanto a lista estiver vazia, a seção NÃO aparece ---- */
   PROVA: [],               // Números do topo, só verdadeiros. Ex.: {valor:'+500', rotulo:'plaquinhas vendidas'}
   VIDEO: '',               // caminho de um .mp4 (ex.: 'loja/demo.mp4') OU o código do YouTube (11 caracteres)
-  MODELOS: [],             // Fotos reais: {nome:'Google azul', desc:'Abre a avaliação', img:'loja/google-azul.jpg'}
+  /* Catálogo: para pôr um modelo novo, suba a imagem em loja/modelos e copie uma linha.
+     cat: google, insta, pix, wifi, whats, menu, site ou mapa. Categoria sem imagem mostra um desenho ilustrativo. */
+  MODELOS: [
+    {cat:'google', nome:'Google preto neon',        img:'/loja/modelos/google-preto-neon.webp'},
+    {cat:'google', nome:'Google branco neon',       img:'/loja/modelos/google-branco-neon.webp'},
+    {cat:'google', nome:'Google azul',              img:'/loja/modelos/google-azul.webp'},
+    {cat:'google', nome:'Google preto e branco',    img:'/loja/modelos/google-preto-e-branco.webp'},
+    {cat:'insta',  nome:'Instagram preto 3D',       img:'/loja/modelos/instagram-preto-3d.webp'},
+    {cat:'insta',  nome:'Instagram preto e branco', img:'/loja/modelos/instagram-preto-e-branco.webp'},
+    {cat:'insta',  nome:'Instagram degradê',        img:'/loja/modelos/instagram-degrade.webp'},
+    {cat:'insta',  nome:'Instagram branco 3D',      img:'/loja/modelos/instagram-branco-3d.webp'},
+    {cat:'insta',  nome:'Instagram neon',           img:'/loja/modelos/instagram-neon.webp'},
+    {cat:'pix',    nome:'Pix verde neon',           img:'/loja/modelos/pix-verde-neon.webp'},
+    {cat:'pix',    nome:'Pix branco',               img:'/loja/modelos/pix-branco.webp'},
+    {cat:'pix',    nome:'Pix preto',                img:'/loja/modelos/pix-preto.webp'},
+    {cat:'wifi',   nome:'Wi-Fi azul neon',          img:'/loja/modelos/wifi-azul-neon.webp'},
+    {cat:'wifi',   nome:'Wi-Fi preto e prata',      img:'/loja/modelos/wifi-preto-e-prata.webp'}
+  ],
   DEPOIMENTOS: [],         // {texto:'...', nome:'Fulano', negocio:'Barbearia X', resultado:'Revende há 3 meses', img:'loja/print1.jpg', destaque:true} (texto, resultado, img e destaque são opcionais)
   FOTOS: [],               // ['loja/foto1.jpg', 'loja/foto2.jpg']
   TELAS: [],               // Prints reais do sistema: {img:'loja/tela1.png', titulo:'Minhas plaquinhas', texto:'Veja e ative cada uma'}
@@ -668,6 +708,7 @@ const CONFIG = {
 };
 
 const MSG = {
+  pedido:  'Olá! Quero revender plaquinhas NFC e QR Code.',
   geral:   'Olá! Vim pelo site e quero saber mais sobre as plaquinhas NFC e QR Code.',
   negocio: 'Olá! Quero plaquinhas NFC e QR Code para o meu negócio.',
   revenda: 'Olá! Quero revender plaquinhas NFC e QR Code como renda extra. Como faço para começar?',
@@ -752,9 +793,58 @@ function pqSVG(k){
   </svg>`;
 }
 document.querySelectorAll('[data-pq]').forEach(e=>{e.innerHTML=pqSVG(e.dataset.pq)});
-const SHELF=[['google','Avaliação no Google','Abre a página de avaliação do seu comércio.'],['insta','Instagram','Leva o cliente direto ao seu perfil.'],['whats','WhatsApp','Abre uma conversa com o seu número.'],['pix','Pix','O cliente aproxima ou lê o código para pagar.'],['wifi','Wi-Fi','Conecta o cliente à rede do local.'],['menu','Cardápio','Abre o seu cardápio digital.']];
-const mbox=document.getElementById('models');
-SHELF.forEach(([k,t,d])=>{const m=document.createElement('div');m.className='m';m.innerHTML='<div class="art">'+pqSVG(k)+'</div><h3>'+t+'</h3><p>'+d+'</p>';mbox.append(m)});
+/* catálogo de modelos: categorias, passar para o lado e escolher */
+(function(){
+  const SHELF=[['google','Google','Abre a página de avaliação do comércio.'],['insta','Instagram','Leva o cliente direto ao perfil.'],['pix','Pix','O cliente aproxima ou lê o código para pagar.'],['wifi','Wi-Fi','Conecta o cliente à rede do local.'],['whats','WhatsApp','Abre uma conversa com o número do comércio.'],['menu','Cardápio','Abre o cardápio digital.']];
+  const $=id=>document.getElementById(id), mk=(t,p)=>Object.assign(document.createElement(t),p||{});
+  const tabs=$('cats'), box=$('models'), lb=$('lb'), li=$('lb-i'), prev=$('m-prev'), next=$('m-next');
+  const picked=new Set(), cards=[]; let tr=null;
+  SHELF.forEach(([k,t,d],i)=>{
+    const real=CONFIG.MODELOS.filter(m=>m.cat===k), list=real.length?real:[{nome:t}];
+    const tab=mk('button',{type:'button',id:'t-'+k}); tab.append(t);
+    if(real.length) tab.append(mk('small',{textContent:real.length}));
+    tab.setAttribute('role','tab'); tab.setAttribute('aria-controls','p-'+k);
+    const row=mk('div',{className:'mtrack',id:'p-'+k,hidden:true,tabIndex:0});
+    row.setAttribute('role','tabpanel'); row.setAttribute('aria-labelledby',tab.id);
+    list.forEach(m=>{
+      const c=mk('div',{className:'m'}), art=mk('div',{className:'art'});
+      if(m.img){
+        const z=mk('button',{type:'button',className:'zoom'}); z.setAttribute('aria-label','Ampliar '+m.nome);
+        z.append(mk('img',{loading:'lazy',decoding:'async',alt:'Plaquinha '+m.nome,width:720,height:870,src:m.img}));
+        z.onclick=()=>{li.src=m.img;li.alt='Plaquinha '+m.nome;lb.showModal?lb.showModal():lb.setAttribute('open','')}; art.append(z);
+      } else art.innerHTML=pqSVG(k);
+      c.append(art,mk('h3',{textContent:m.nome}));
+      if(!m.img) c.append(mk('p',{textContent:'Desenho ilustrativo. As opções de arte a gente mostra pelo WhatsApp.'}));
+      const b=mk('button',{type:'button',className:'pick'});
+      b.onclick=()=>{picked.has(m.nome)?picked.delete(m.nome):picked.add(m.nome);paint()};
+      c.append(b); row.append(c); cards.push({c,b,n:m.nome});
+    });
+    row.addEventListener('scroll',arrows,{passive:true});
+    tab.onclick=()=>open(i); tabs.append(tab); box.append(row);
+  });
+  tabs.addEventListener('keydown',e=>{const s=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!s)return;e.preventDefault();
+    const a=[...tabs.children],n=(a.findIndex(x=>x.tabIndex===0)+s+a.length)%a.length;open(n);a[n].focus()});
+  function arrows(){const max=tr.scrollWidth-tr.clientWidth;prev.disabled=tr.scrollLeft<4;next.disabled=tr.scrollLeft>max-4;
+    if(max>4) delete $('arr').dataset.off; else $('arr').dataset.off=''}
+  function open(i){[...tabs.children].forEach((t,k)=>{t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1;box.children[k].hidden=k!==i});
+    tr=box.children[i];tr.scrollLeft=0;$('cat-d').textContent=SHELF[i][2];arrows()}
+  const go=s=>tr.scrollBy({left:s*(tr.children[0].offsetWidth+18),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  prev.onclick=()=>go(-1); next.onclick=()=>go(1); addEventListener('resize',arrows);
+  function paint(){
+    cards.forEach(x=>{const on=picked.has(x.n);x.c.classList.toggle('sel',on);x.b.textContent=on?'Escolhido ✓':'Quero este';x.b.setAttribute('aria-pressed',on);x.b.setAttribute('aria-label',(on?'Escolhido: ':'Quero este: ')+x.n)});
+    const l=[...picked], n=l.length;
+    $('cart-n').textContent=n?(n===1?'1 modelo escolhido':n+' modelos escolhidos'):'Nenhum modelo escolhido ainda';
+    $('cart-l').textContent=n?l.join(', '):'Marque os que você gostou em qualquer destino.';
+    $('cart-x').hidden=!n; $('cart-go').textContent=n?'Pedir estes pelo WhatsApp':'Tirar dúvida no WhatsApp';
+    const t=n?MSG.pedido+'\n\nModelos que escolhi:\n'+l.map(x=>'- '+x).join('\n'):MSG.geral;
+    $('cart-go').href='https://wa.me/'+num+'?text='+encodeURIComponent(t);
+  }
+  $('cart-x').onclick=()=>{picked.clear();paint()};
+  $('lb-x').onclick=()=>lb.close(); lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+  /* o botão flutuante sai da frente enquanto o pedido está na tela */
+  if('IntersectionObserver' in window) new IntersectionObserver(e=>document.querySelector('.fab').classList.toggle('off',e[e.length-1].isIntersecting)).observe(document.querySelector('.cart'));
+  open(0); paint();
+})();
 
 /* Cena do topo: o celular encosta na plaquinha */
 const scene=document.getElementById('scene');
@@ -791,9 +881,6 @@ if(CONFIG.VIDEO){const b=document.getElementById('video-box'),v=String(CONFIG.VI
   if(/\.(mp4|webm)$/i.test(v)&&okSrc(v)) b.append(el('video',{src:v,controls:true,playsInline:true,preload:'metadata'}));
   else if(/^[\w-]{11}$/.test(v)) b.append(el('iframe',{src:'https://www.youtube-nocookie.com/embed/'+v,title:'Vídeo de demonstração',allowFullscreen:true,loading:'lazy'}));
   if(b.children.length) show('video')}
-if(CONFIG.MODELOS.length){const b=document.getElementById('modelos-reais');
-  CONFIG.MODELOS.forEach(m=>b.append(el('figure',{},[okSrc(m.img)?el('img',{src:m.img,alt:'Plaquinha '+m.nome,loading:'lazy'}):'',el('figcaption',{},[el('b',{textContent:m.nome}),m.desc?el('span',{textContent:m.desc}):''])])));
-  b.hidden=false}
 if(CONFIG.DEPOIMENTOS.length){const b=document.getElementById('depo-lista');
   CONFIG.DEPOIMENTOS.forEach(d=>{const c=el('figure',{className:'dc'+(d.destaque?' big':'')});
     if(d.resultado) c.append(el('span',{className:'rs',textContent:d.resultado}));
@@ -830,7 +917,6 @@ document.addEventListener('loadedmetadata',e=>{const v=e.target;if(v.tagName==='
       if(x.legenda) b.append(el('small',{textContent:x.legenda}));
       b.onclick=()=>{li.src=x.img;li.alt=x.legenda||g.titulo||'';if(lb.showModal)lb.showModal();else lb.setAttribute('open','')};row.append(b)});
     box.append(el('div',{className:'gal-g'},[el('h3',{textContent:g.titulo||''}),g.texto?el('p',{className:'mute',textContent:g.texto}):'',row]))});
-  document.getElementById('lb-x').onclick=()=>lb.close();lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
   show('galerias')})();
 /* Instagram */
 (function(){const I=CONFIG.INSTAGRAM;if(!I||!/^[A-Za-z0-9._]{1,30}$/.test(I.usuario||''))return;
@@ -877,7 +963,7 @@ document.addEventListener('loadedmetadata',e=>{const v=e.target;if(v.tagName==='
 
   /* aparecer ao rolar */
   if(document.documentElement.classList.contains('js')){
-    const groups=['.facts>.wrap>div','.bento>.bx','.models>.m','.steps>li','.feat>div','.plan','.gl>li','.offers>.of','.depo>.dc','.faq>details','.final .box','.realm>figure'];
+    const groups=['.facts>.wrap>div','.bento>.bx','.steps>li','.feat>div','.plan','.gl>li','.offers>.of','.depo>.dc','.faq>details','.final .box'];
     const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});
     groups.forEach(g=>document.querySelectorAll(g).forEach((e,i)=>{e.dataset.rv='';e.style.setProperty('--i',i%6);io.observe(e)}));
     document.querySelectorAll('.steps').forEach(e=>io.observe(e));
