@@ -154,28 +154,34 @@ footer .logo{height:40px;width:113.6px}
 
 /* vitrine */
 .shelf{background:linear-gradient(180deg,var(--ink0),var(--ink1) 30%,var(--ink1) 70%,var(--ink0))}
-/* catálogo de modelos */
-.cats{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
-.cats button{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:10px 18px;border-radius:99px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);font:600 16px/1.2 var(--font);cursor:pointer;transition:background .2s,border-color .2s}
-.cats button:hover{background:rgba(255,255,255,.09)}
-.cats button[aria-selected=true]{background:#eaf1ff;border-color:#eaf1ff;color:#071232}
-.cats small{font-size:14px;font-weight:600;opacity:.7}
-.cat-h{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:24px 0 14px;min-height:46px}
-.cat-h p{margin:0;color:var(--mute)}
-.arr{display:flex;gap:8px;flex:none}.arr[data-off]{visibility:hidden}
-.arr button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:#fff;font:600 20px/1 var(--font);cursor:pointer}
-.arr button:disabled{opacity:.3;cursor:default}
-.mtrack{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding:8px 2px 18px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
-.mtrack .m{flex:0 0 min(74%,264px);scroll-snap-align:start;display:flex;flex-direction:column}
-.mtrack .m .art{max-width:none;width:100%;display:flex;align-items:center;flex:1}
-.mtrack .m .art img{display:block;width:100%;height:auto}
-.mtrack .m .art svg{max-width:210px;margin:0 auto}
-.mtrack .zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:18px}
-.mtrack .m p{margin-bottom:0}
-.pick{margin-top:14px;width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--text);font:700 15px/1.2 var(--font);cursor:pointer;position:relative;z-index:1}
+/* catálogo de modelos: um cartão por destino, arrasta na imagem */
+.models{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+@media(max-width:980px){.models{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.models{grid-template-columns:1fr}}
+.models .m{display:flex;flex-direction:column;min-width:0;padding:18px 0}
+.js .models .m[data-rv].on:hover{transform:none}
+.models .m>*:not(.sw):not(.swb){margin-left:20px;margin-right:20px}
+.m .qt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;min-height:34px}
+.m .qt b{padding:7px 13px;border-radius:99px;background:#eaf1ff;color:#071232;font-size:14.5px;line-height:1.3}
+.m .qt span{font-size:14px;color:var(--mute);white-space:nowrap}
+.swb{position:relative;flex:1;display:flex;align-items:center}
+.sw{display:flex;align-items:center;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 14%;scroll-padding:0 14%;gap:14px;overscroll-behavior-x:contain}
+.sw::-webkit-scrollbar{display:none}
+.sw.many{cursor:grab}.sw.drag{cursor:grabbing;scroll-snap-type:none;user-select:none;-webkit-user-select:none}
+.models .sw .art{flex:0 0 100%;max-width:none;margin:0;padding:6px 0 20px;scroll-snap-align:center;scroll-snap-stop:always;transform:none!important;opacity:.45;transition:opacity .25s}
+.models .sw .art.on{opacity:1}
+.sw .art img{display:block;width:100%;height:auto;-webkit-user-drag:none}
+.sw .zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:inherit;border-radius:18px;touch-action:pan-x pan-y}
+.swb .ar{position:absolute;top:50%;margin-top:-30px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:rgba(2,7,22,.82);color:#fff;font:600 19px/1 var(--font);cursor:pointer}
+.swb .ar.p{left:8px}.swb .ar.n{right:8px}.swb .ar:disabled{visibility:hidden}
+.dots{display:flex;justify-content:center;gap:7px;height:8px;margin-bottom:14px}
+.dots i{width:8px;height:8px;border-radius:99px;background:var(--line2);transition:width .2s,background .2s}
+.dots i.on{width:22px;background:var(--ice)}.dots i.ok{background:var(--ok)}
+.models .m p b{color:var(--text);font-weight:600}
+.pick{margin-top:14px;min-height:46px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--text);font:700 15px/1.2 var(--font);cursor:pointer;position:relative;z-index:1}
 .pick:hover{background:rgba(255,255,255,.11)}
-.m.sel{border-color:var(--ok);background:rgba(75,227,162,.07)}
-.m.sel .pick{background:var(--ok);border-color:var(--ok);color:#04231a}
+.m.sel{border-color:var(--ok)}
+.pick[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#04231a}
 .cart{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 28px;margin-top:20px;padding:20px 22px;border:1px solid var(--line2);border-radius:22px;background:rgba(255,255,255,.04)}
 .cart>div:first-child{flex:1 1 320px}
 .fab.off{opacity:0;visibility:hidden}
@@ -460,10 +466,8 @@ footer a{color:#fff;text-underline-offset:4px}
 <!-- ============ MODELOS ============ -->
 <section class="sec shelf" id="modelos" data-step="Modelos"><div class="wrap">
   <h2>Escolha o modelo da sua plaquinha.</h2>
-  <p class="lead">Toque no destino, passe os modelos para o lado e marque os que você quer. O pedido já vai pronto para o WhatsApp.</p>
-  <div class="cats" id="cats" role="tablist" aria-label="Destino da plaquinha"></div>
-  <div class="cat-h"><p id="cat-d"></p><div class="arr" id="arr"><button type="button" id="m-prev" aria-label="Modelos anteriores">&#8592;</button><button type="button" id="m-next" aria-label="Próximos modelos">&#8594;</button></div></div>
-  <div id="models"></div>
+  <p class="lead">Arraste a imagem para o lado para ver os modelos de cada destino e marque os que você quer. O pedido já vai pronto para o WhatsApp.</p>
+  <div class="models" id="models"></div>
   <div class="cart"><div aria-live="polite"><b id="cart-n"></b><span id="cart-l"></span></div>
     <div class="row"><button type="button" class="btn ghost" id="cart-x" hidden>Limpar</button><a class="btn wa" id="cart-go" href="#modelos" target="_blank" rel="noopener noreferrer"></a></div></div>
   <p class="mute small" style="margin-top:18px">O QR Code das imagens é só ilustração: cada plaquinha vai com o código próprio dela. Você troca o destino quando quiser, sem trocar a plaquinha.</p>
@@ -793,48 +797,66 @@ function pqSVG(k){
   </svg>`;
 }
 document.querySelectorAll('[data-pq]').forEach(e=>{e.innerHTML=pqSVG(e.dataset.pq)});
-/* catálogo de modelos: categorias, passar para o lado e escolher */
+/* catálogo de modelos: um cartão por destino, arrasta na imagem e escolhe */
 (function(){
-  const SHELF=[['google','Google','Abre a página de avaliação do comércio.'],['insta','Instagram','Leva o cliente direto ao perfil.'],['pix','Pix','O cliente aproxima ou lê o código para pagar.'],['wifi','Wi-Fi','Conecta o cliente à rede do local.'],['whats','WhatsApp','Abre uma conversa com o número do comércio.'],['menu','Cardápio','Abre o cardápio digital.']];
+  const SHELF=[['google','Avaliação no Google','Abre a página de avaliação do comércio.'],['insta','Instagram','Leva o cliente direto ao perfil.'],['whats','WhatsApp','Abre uma conversa com o número do comércio.'],['pix','Pix','O cliente aproxima ou lê o código para pagar.'],['wifi','Wi-Fi','Conecta o cliente à rede do local.'],['menu','Cardápio','Abre o cardápio digital.']];
   const $=id=>document.getElementById(id), mk=(t,p)=>Object.assign(document.createElement(t),p||{});
-  const tabs=$('cats'), box=$('models'), lb=$('lb'), li=$('lb-i'), prev=$('m-prev'), next=$('m-next');
-  const picked=new Set(), cards=[]; let tr=null;
-  SHELF.forEach(([k,t,d],i)=>{
-    const real=CONFIG.MODELOS.filter(m=>m.cat===k), list=real.length?real:[{nome:t}];
-    const tab=mk('button',{type:'button',id:'t-'+k}); tab.append(t);
-    if(real.length) tab.append(mk('small',{textContent:real.length}));
-    tab.setAttribute('role','tab'); tab.setAttribute('aria-controls','p-'+k);
-    const row=mk('div',{className:'mtrack',id:'p-'+k,hidden:true,tabIndex:0});
-    row.setAttribute('role','tabpanel'); row.setAttribute('aria-labelledby',tab.id);
+  const box=$('models'), lb=$('lb'), li=$('lb-i'), picked=new Set(), cards=[];
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  SHELF.forEach(([k,t,d])=>{
+    const real=CONFIG.MODELOS.filter(m=>m.cat===k), list=real.length?real:[{nome:t}], n=list.length;
+    const c=mk('div',{className:'m'}), qt=mk('div',{className:'qt'}), pos=mk('span');
+    qt.append(mk('b',{textContent:!real.length?'Arte pelo WhatsApp':n===1?'Temos 1 modelo disponível':'Temos '+n+' modelos disponíveis'}),pos);
+    const wrap=mk('div',{className:'swb'}), sw=mk('div',{className:'sw'+(n>1?' many':'')}), dots=mk('div',{className:'dots'});
+    let cur=0, moved=false;
     list.forEach(m=>{
-      const c=mk('div',{className:'m'}), art=mk('div',{className:'art'});
+      const art=mk('div',{className:'art'});
       if(m.img){
         const z=mk('button',{type:'button',className:'zoom'}); z.setAttribute('aria-label','Ampliar '+m.nome);
-        z.append(mk('img',{loading:'lazy',decoding:'async',alt:'Plaquinha '+m.nome,width:720,height:870,src:m.img}));
-        z.onclick=()=>{li.src=m.img;li.alt='Plaquinha '+m.nome;lb.showModal?lb.showModal():lb.setAttribute('open','')}; art.append(z);
+        z.append(mk('img',{loading:'lazy',decoding:'async',draggable:false,alt:'Plaquinha '+m.nome,width:720,height:870,src:m.img}));
+        z.onclick=()=>{if(moved)return;li.src=m.img;li.alt='Plaquinha '+m.nome;lb.showModal?lb.showModal():lb.setAttribute('open','')}; art.append(z);
       } else art.innerHTML=pqSVG(k);
-      c.append(art,mk('h3',{textContent:m.nome}));
-      if(!m.img) c.append(mk('p',{textContent:'Desenho ilustrativo. As opções de arte a gente mostra pelo WhatsApp.'}));
-      const b=mk('button',{type:'button',className:'pick'});
-      b.onclick=()=>{picked.has(m.nome)?picked.delete(m.nome):picked.add(m.nome);paint()};
-      c.append(b); row.append(c); cards.push({c,b,n:m.nome});
+      sw.append(art); if(n>1) dots.append(mk('i'));
     });
-    row.addEventListener('scroll',arrows,{passive:true});
-    tab.onclick=()=>open(i); tabs.append(tab); box.append(row);
+    wrap.append(sw);
+    const left=i=>{const s=sw.children[i];return s.offsetLeft-sw.offsetLeft-(sw.clientWidth-s.offsetWidth)/2};
+    const go=i=>{i=Math.max(0,Math.min(n-1,i));sw.scrollTo({left:left(i),behavior:calm?'auto':'smooth'})};
+    const near=()=>{let b=0,bd=1e9;for(let i=0;i<n;i++){const x=Math.abs(left(i)-sw.scrollLeft);if(x<bd){bd=x;b=i}}return b};
+    const p=mk('button',{type:'button',className:'ar p',textContent:'\u2190'}), x=mk('button',{type:'button',className:'ar n',textContent:'\u2192'});
+    p.setAttribute('aria-label','Modelo anterior de '+t); x.setAttribute('aria-label','Próximo modelo de '+t);
+    p.onclick=()=>go(cur-1); x.onclick=()=>go(cur+1);
+    if(n>1) wrap.append(p,x);
+    const name=mk('p'), b=mk('button',{type:'button',className:'pick'});
+    b.onclick=()=>{const m=list[cur].nome;picked.has(m)?picked.delete(m):picked.add(m);paint()};
+    const show=()=>{
+      [...sw.children].forEach((s,i)=>s.classList.toggle('on',i===cur));
+      [...dots.children].forEach((s,i)=>{s.classList.toggle('on',i===cur);s.classList.toggle('ok',picked.has(list[i].nome))});
+      pos.textContent=n>1?(cur+1)+' de '+n:''; p.disabled=cur===0; x.disabled=cur===n-1;
+      const m=list[cur].nome, on=picked.has(m); name.replaceChildren();
+      if(real.length) name.append(mk('b',{textContent:m}),mk('br'));
+      name.append(real.length?d:d+' Desenho ilustrativo.');
+      c.classList.toggle('sel',list.some(q=>picked.has(q.nome)));
+      b.textContent=on?'Escolhido ✓':'Quero este'; b.setAttribute('aria-pressed',on); b.setAttribute('aria-label',(on?'Escolhido: ':'Quero este: ')+m);
+    };
+    sw.addEventListener('scroll',()=>{const i=near();if(i!==cur){cur=i;show()}},{passive:true});
+    /* arrastar com o mouse (no celular o dedo já arrasta) */
+    if(n>1) sw.addEventListener('pointerdown',e=>{
+      moved=false; if(e.pointerType!=='mouse'||e.button) return;
+      const x0=e.clientX, s0=sw.scrollLeft, i0=cur;
+      const mv=ev=>{const dx=ev.clientX-x0;if(Math.abs(dx)>5){moved=true;sw.classList.add('drag')}if(moved)sw.scrollLeft=s0-dx};
+      const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(!moved)return;
+        const dx=ev.clientX-x0,i=near();go(i===i0&&Math.abs(dx)>40?i0-Math.sign(dx):i);
+        setTimeout(()=>{sw.classList.remove('drag');moved=false},calm?0:450)};
+      addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+    });
+    c.append(qt,wrap); if(n>1) c.append(dots);
+    c.append(mk('h3',{textContent:t}),name,b); box.append(c); cards.push(show);
   });
-  tabs.addEventListener('keydown',e=>{const s=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!s)return;e.preventDefault();
-    const a=[...tabs.children],n=(a.findIndex(x=>x.tabIndex===0)+s+a.length)%a.length;open(n);a[n].focus()});
-  function arrows(){const max=tr.scrollWidth-tr.clientWidth;prev.disabled=tr.scrollLeft<4;next.disabled=tr.scrollLeft>max-4;
-    if(max>4) delete $('arr').dataset.off; else $('arr').dataset.off=''}
-  function open(i){[...tabs.children].forEach((t,k)=>{t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1;box.children[k].hidden=k!==i});
-    tr=box.children[i];tr.scrollLeft=0;$('cat-d').textContent=SHELF[i][2];arrows()}
-  const go=s=>tr.scrollBy({left:s*(tr.children[0].offsetWidth+18),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-  prev.onclick=()=>go(-1); next.onclick=()=>go(1); addEventListener('resize',arrows);
   function paint(){
-    cards.forEach(x=>{const on=picked.has(x.n);x.c.classList.toggle('sel',on);x.b.textContent=on?'Escolhido ✓':'Quero este';x.b.setAttribute('aria-pressed',on);x.b.setAttribute('aria-label',(on?'Escolhido: ':'Quero este: ')+x.n)});
+    cards.forEach(f=>f());
     const l=[...picked], n=l.length;
     $('cart-n').textContent=n?(n===1?'1 modelo escolhido':n+' modelos escolhidos'):'Nenhum modelo escolhido ainda';
-    $('cart-l').textContent=n?l.join(', '):'Marque os que você gostou em qualquer destino.';
+    $('cart-l').textContent=n?l.join(', '):'Arraste as imagens e marque os que você gostou.';
     $('cart-x').hidden=!n; $('cart-go').textContent=n?'Pedir estes pelo WhatsApp':'Tirar dúvida no WhatsApp';
     const t=n?MSG.pedido+'\n\nModelos que escolhi:\n'+l.map(x=>'- '+x).join('\n'):MSG.geral;
     $('cart-go').href='https://wa.me/'+num+'?text='+encodeURIComponent(t);
@@ -843,7 +865,7 @@ document.querySelectorAll('[data-pq]').forEach(e=>{e.innerHTML=pqSVG(e.dataset.p
   $('lb-x').onclick=()=>lb.close(); lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
   /* o botão flutuante sai da frente enquanto o pedido está na tela */
   if('IntersectionObserver' in window) new IntersectionObserver(e=>document.querySelector('.fab').classList.toggle('off',e[e.length-1].isIntersecting)).observe(document.querySelector('.cart'));
-  open(0); paint();
+  paint();
 })();
 
 /* Cena do topo: o celular encosta na plaquinha */
@@ -963,7 +985,7 @@ document.addEventListener('loadedmetadata',e=>{const v=e.target;if(v.tagName==='
 
   /* aparecer ao rolar */
   if(document.documentElement.classList.contains('js')){
-    const groups=['.facts>.wrap>div','.bento>.bx','.steps>li','.feat>div','.plan','.gl>li','.offers>.of','.depo>.dc','.faq>details','.final .box'];
+    const groups=['.models>.m','.facts>.wrap>div','.bento>.bx','.steps>li','.feat>div','.plan','.gl>li','.offers>.of','.depo>.dc','.faq>details','.final .box'];
     const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});
     groups.forEach(g=>document.querySelectorAll(g).forEach((e,i)=>{e.dataset.rv='';e.style.setProperty('--i',i%6);io.observe(e)}));
     document.querySelectorAll('.steps').forEach(e=>io.observe(e));
